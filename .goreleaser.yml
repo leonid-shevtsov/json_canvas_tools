@@ -58,9 +58,6 @@ archives:
       - README.md
       - LICENSE
 
-checksum:
-  name_template: "checksums.txt"
-
 changelog:
   sort: asc
   filters:
