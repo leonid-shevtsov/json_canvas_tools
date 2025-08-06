@@ -1,0 +1,80 @@
+version: 2
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - windows
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    binary: jct
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
+    main: ./jct.go
+
+archives:
+  - format: tar.gz
+    name_template: >-
+      jct_
+      {{- title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else }}{{ .Arch }}{{ end }}
+    format_overrides:
+      - goos: windows
+        format: zip
+    files:
+      - README.md
+      - LICENSE
+      - test/README.md
+
+checksum:
+  name_template: "checksums.txt"
+
+snapshot:
+  name_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+      - Merge pull request
+      - Merge branch
+
+release:
+  draft: false
+  prerelease: false
+  name_template: "{{ .ProjectName }} {{ .Version }}"
+  footer: |
+    ## Installation
+
+    ### Download from releases
+    ```bash
+    # macOS
+    curl -L https://github.com/supersonicpineapple/json-canvas-tools/releases/latest/download/jct_Darwin_x86_64.tar.gz | tar xz
+
+    # Linux
+    curl -L https://github.com/supersonicpineapple/json-canvas-tools/releases/latest/download/jct_Linux_x86_64.tar.gz | tar xz
+
+    # Windows
+    # Download jct_Windows_x86_64.zip and extract
+    ```
+
+    ### Manual installation
+    ```bash
+    go install github.com/supersonicpineapple/json-canvas-tools@latest
+    ```
+
+    ## Usage
+    ```bash
+    jct --help
+    ```

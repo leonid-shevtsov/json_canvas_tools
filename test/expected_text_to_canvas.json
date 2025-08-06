@@ -1,0 +1,50 @@
+{
+  "nodes": [
+    {
+      "id": "UUID_PLACEHOLDER",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 60,
+      "text": "Task 1"
+    },
+    {
+      "id": "UUID_PLACEHOLDER",
+      "type": "text",
+      "x": 0,
+      "y": 70,
+      "width": 300,
+      "height": 60,
+      "text": "Task 2"
+    },
+    {
+      "id": "UUID_PLACEHOLDER",
+      "type": "text",
+      "x": 0,
+      "y": 140,
+      "width": 300,
+      "height": 60,
+      "text": "Subtask 2.1"
+    },
+    {
+      "id": "UUID_PLACEHOLDER",
+      "type": "text",
+      "x": 0,
+      "y": 210,
+      "width": 300,
+      "height": 60,
+      "text": "Another task"
+    },
+    {
+      "id": "UUID_PLACEHOLDER",
+      "type": "text",
+      "x": 0,
+      "y": 280,
+      "width": 300,
+      "height": 60,
+      "text": "Final task"
+    }
+  ],
+  "edges": []
+}

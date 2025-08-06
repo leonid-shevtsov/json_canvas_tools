@@ -1,0 +1,56 @@
+{
+  "nodes": [
+    {
+      "id": "1",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 60,
+      "text": "Root Task"
+    },
+    {
+      "id": "2",
+      "type": "text",
+      "x": 0,
+      "y": 70,
+      "width": 300,
+      "height": 60,
+      "text": "Subtask 1"
+    },
+    {
+      "id": "3",
+      "type": "group",
+      "x": 320,
+      "y": 0,
+      "width": 200,
+      "height": 100,
+      "label": "Group Node"
+    },
+    {
+      "id": "4",
+      "type": "file",
+      "x": 320,
+      "y": 120,
+      "width": 200,
+      "height": 60,
+      "file": "example.md"
+    },
+    {
+      "id": "5",
+      "type": "link",
+      "x": 320,
+      "y": 200,
+      "width": 200,
+      "height": 60,
+      "url": "https://example.com"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge1",
+      "fromNode": "1",
+      "toNode": "2"
+    }
+  ]
+}
