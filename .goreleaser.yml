@@ -5,58 +5,41 @@ before:
     - go mod tidy
 
 builds:
-  - id: macos
+  - binary: jct
+    id: jct
+    goos:
+      - linux
+      - windows
+
+  - binary: jct
+    id: jct-macos
     goos:
       - darwin
     goarch:
       - amd64
       - arm64
-    binary: jct
-    ldflags:
-      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
-    main: ./jct.go
-  - id: linux
-    goos:
-      - linux
-    goarch:
-      - amd64
-      - arm64
-    binary: jct
-    ldflags:
-      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
-    main: ./jct.go
-  - id: windows
-    goos:
-      - windows
-    goarch:
-      - amd64
-    binary: jct
-    ldflags:
-      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
-    main: ./jct.go
-
-# Code signing configuration
-signs:
-  - cmd: ./scripts/sign.sh
-    stdin: true
-    output: true
-    artifacts: all
-    ids:
-      - macos
+    hooks:
+      post:
+        - |
+          sh -c '
+          cat >{{dir .Path}}/gon.hcl <<EOF
+          bundle_id = "codes.leonid.jct.jct"
+          source = ["{{.Path}}"]
+          sign {}
+          zip { output_path = "{{dir .Path}}/jct.zip" }
+          EOF
+          '
+        - gon "{{dir .Path}}/gon.hcl"
+        - rm {{.Path}}
+        - unzip "{{dir .Path}}/jct.zip" -d "{{dir .Path}}"
 
 archives:
-  - name_template: >-
-      jct_
-      {{- title .Os }}_
-      {{- if eq .Arch "amd64" }}x86_64
-      {{- else }}{{ .Arch }}{{ end }}
-    format: tar.gz
+  - formats: [tar.gz]
+
+    # use zip for windows archives
     format_overrides:
       - goos: windows
-        format: zip
-    files:
-      - README.md
-      - LICENSE
+        formats: [zip]
 
 changelog:
   sort: asc
@@ -64,11 +47,10 @@ changelog:
     exclude:
       - "^docs:"
       - "^test:"
-      - "^ci:"
-      - Merge pull request
-      - Merge branch
 
 release:
-  draft: false
-  prerelease: false
-  name_template: "{{ .ProjectName }} {{ .Version }}"
+  footer: >-
+
+    ---
+
+    Released by [GoReleaser](https://github.com/goreleaser/goreleaser).
