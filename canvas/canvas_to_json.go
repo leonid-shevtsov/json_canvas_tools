@@ -13,5 +13,6 @@ func CanvasToJSON(c *jsoncanvas.Canvas) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("error marshaling JSON: %w", err)
 	}
+
 	return string(output), nil
 }

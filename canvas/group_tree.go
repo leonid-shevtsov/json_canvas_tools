@@ -14,7 +14,7 @@ type GroupTree struct {
 }
 
 // processGroups processes all groups and builds tree structures for each
-func processGroups(groups, nonGroupNodes []*jsoncanvas.Node, edges []*jsoncanvas.Edge, nodesByID map[string]*jsoncanvas.Node) []GroupTree {
+func processGroups(groups, nonGroupNodes []*jsoncanvas.Node, edges []*jsoncanvas.Edge) []GroupTree {
 	var groupTrees []GroupTree
 
 	for _, group := range groups {
@@ -27,6 +27,7 @@ func processGroups(groups, nonGroupNodes []*jsoncanvas.Node, edges []*jsoncanvas
 
 			// Find root nodes within this group (nodes that are not destinations of any edge)
 			destIDs := getDestinationNodeIDs(edges)
+
 			var rootNodes []*jsoncanvas.Node
 
 			for _, node := range overlappingNodes {

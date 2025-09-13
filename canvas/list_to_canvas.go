@@ -14,7 +14,8 @@ func ListToCanvas(lines []string) *jsoncanvas.Canvas {
 	)
 
 	// Create nodes from lines
-	var nodes []*jsoncanvas.Node
+	nodes := make([]*jsoncanvas.Node, 0, len(lines))
+
 	for i, line := range lines {
 		text := line
 		node := &jsoncanvas.Node{

@@ -25,5 +25,6 @@ func nodeInAnyGroup(node *jsoncanvas.Node, groups []*jsoncanvas.Node) bool {
 			return true
 		}
 	}
+
 	return false
 }

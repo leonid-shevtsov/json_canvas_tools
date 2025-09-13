@@ -7,6 +7,9 @@ test:
 	go test ./canvas -v
 	cd test && ./integration_test.sh
 
+lint:
+	golangci-lint run ./...
+
 clean:
 	rm -rf dist/
 	rm -f jct

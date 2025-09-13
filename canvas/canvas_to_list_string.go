@@ -7,21 +7,21 @@ import (
 )
 
 // CanvasToListString converts a JSONCanvas to a formatted string representation
-func CanvasToListString(c *jsoncanvas.Canvas) (string, error) {
+func CanvasToListString(canvas *jsoncanvas.Canvas) (string, error) {
 	var result strings.Builder
 
 	// Build node lookup map
-	nodesByID := buildNodeLookupMap(c.Nodes)
+	nodesByID := buildNodeLookupMap(canvas.Nodes)
 
 	// Separate group and non-group nodes
-	groups, nonGroupNodes := separateGroupAndNonGroupNodes(c.Nodes)
+	groups, nonGroupNodes := separateGroupAndNonGroupNodes(canvas.Nodes)
 
 	// Build and output remaining nodes that don't belong to any group first
-	remainingTree := buildRemainingTree(nonGroupNodes, groups, c.Edges)
+	remainingTree := buildRemainingTree(nonGroupNodes, groups, canvas.Edges)
 	result.WriteString(PrintTree(nodesByID, remainingTree, 0))
 
 	// Process each group and build tree structures
-	groupTrees := processGroups(groups, nonGroupNodes, c.Edges, nodesByID)
+	groupTrees := processGroups(groups, nonGroupNodes, canvas.Edges)
 
 	// Output group trees
 	for _, groupTree := range groupTrees {

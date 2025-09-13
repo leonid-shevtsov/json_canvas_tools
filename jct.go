@@ -16,8 +16,8 @@ import (
 // Version information set by GoReleaser
 var (
 	version = "dev"
-	commit  = "unknown"
-	date    = "unknown"
+	commit  = "unknown" //nolint:gochecknoglobals
+	date    = "unknown" //nolint:gochecknoglobals
 )
 
 type Format string
@@ -41,6 +41,7 @@ func main() {
 
 	if *help {
 		printUsage()
+
 		return
 	}
 
@@ -48,6 +49,7 @@ func main() {
 		fmt.Printf("jct version %s\n", version)
 		fmt.Printf("commit: %s\n", commit)
 		fmt.Printf("date: %s\n", date)
+
 		return
 	}
 
@@ -80,7 +82,8 @@ func main() {
 	}
 
 	// Write output
-	if err := writeOutput(output, *toFile); err != nil {
+	err = writeOutput(output, *toFile)
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error writing output: %v\n", err)
 		os.Exit(1)
 	}
@@ -91,7 +94,7 @@ func determineInputFormat(formatFlag, fileFlag string) (Format, error) {
 		switch Format(formatFlag) {
 		case FormatCanvas, FormatText:
 			return Format(formatFlag), nil
-		default:
+		case FormatMarkdown:
 			return "", fmt.Errorf("invalid input format: %s (supported: canvas, text)", formatFlag)
 		}
 	}
@@ -101,6 +104,7 @@ func determineInputFormat(formatFlag, fileFlag string) (Format, error) {
 		if strings.HasSuffix(fileFlag, ".json") {
 			return FormatCanvas, nil
 		}
+
 		return FormatText, nil
 	}
 
@@ -113,7 +117,7 @@ func determineOutputFormat(formatFlag, fileFlag string) (Format, error) {
 		switch Format(formatFlag) {
 		case FormatCanvas, FormatMarkdown:
 			return Format(formatFlag), nil
-		default:
+		case FormatText:
 			return "", fmt.Errorf("invalid output format: %s (supported: canvas, markdown)", formatFlag)
 		}
 	}
@@ -123,6 +127,7 @@ func determineOutputFormat(formatFlag, fileFlag string) (Format, error) {
 		if strings.HasSuffix(fileFlag, ".json") || strings.HasSuffix(fileFlag, ".canvas") {
 			return FormatCanvas, nil
 		}
+
 		return FormatMarkdown, nil
 	}
 
@@ -135,11 +140,18 @@ func readInput(filePath string) (string, error) {
 	if filePath == "" {
 		reader = os.Stdin
 	} else {
-		file, err := os.Open(filePath)
+		file, err := os.Open(filePath) //nolint:gosec //expected behavior
 		if err != nil {
 			return "", fmt.Errorf("failed to open input file: %w", err)
 		}
-		defer file.Close()
+
+		defer func() {
+			err := file.Close()
+			if err != nil {
+				panic(fmt.Errorf("error closing input file: %w", err))
+			}
+		}()
+
 		reader = file
 	}
 
@@ -151,7 +163,7 @@ func readInput(filePath string) (string, error) {
 	return string(data), nil
 }
 
-func convert(input string, inputFormat, outputFormat Format) (string, error) {
+func convert(input string, inputFormat, outputFormat Format) (string, error) { //nolint:cyclop
 	// Auto-detect input format if not specified
 	if inputFormat == "" {
 		inputFormat = autoDetectInputFormat(input)
@@ -171,6 +183,7 @@ func convert(input string, inputFormat, outputFormat Format) (string, error) {
 		if err != nil {
 			return "", err
 		}
+
 		return canvasToMarkdown(canvasJSON)
 	default:
 		return "", fmt.Errorf("unsupported conversion: %s -> %s", inputFormat, outputFormat)
@@ -185,7 +198,9 @@ func autoDetectInputFormat(input string) Format {
 
 	// Try to parse as JSON
 	var temp interface{}
-	if err := json.Unmarshal([]byte(input), &temp); err == nil {
+
+	err := json.Unmarshal([]byte(input), &temp)
+	if err == nil {
 		// Check if it has the structure of a canvas
 		if canvas, ok := temp.(map[string]interface{}); ok {
 			if _, hasNodes := canvas["nodes"]; hasNodes {
@@ -199,13 +214,15 @@ func autoDetectInputFormat(input string) Format {
 
 func canvasToMarkdown(input string) (string, error) {
 	// Parse the canvas
-	var c jsoncanvas.Canvas
-	if err := json.Unmarshal([]byte(input), &c); err != nil {
+	var inputCanvas jsoncanvas.Canvas
+
+	err := json.Unmarshal([]byte(input), &inputCanvas)
+	if err != nil {
 		return "", fmt.Errorf("failed to parse canvas JSON: %w", err)
 	}
 
 	// Convert to markdown
-	result, err := canvas.CanvasToListString(&c)
+	result, err := canvas.CanvasToListString(&inputCanvas)
 	if err != nil {
 		return "", fmt.Errorf("failed to convert canvas to list: %w", err)
 	}
@@ -219,6 +236,7 @@ func textToCanvas(input string) (string, error) {
 
 	// Filter out empty lines
 	var nonEmptyLines []string
+
 	for _, line := range lines {
 		if strings.TrimSpace(line) != "" {
 			nonEmptyLines = append(nonEmptyLines, strings.TrimSpace(line))
@@ -226,10 +244,10 @@ func textToCanvas(input string) (string, error) {
 	}
 
 	// Convert to canvas
-	c := canvas.ListToCanvas(nonEmptyLines)
+	convertedCanvas := canvas.ListToCanvas(nonEmptyLines)
 
 	// Convert to JSON
-	result, err := canvas.CanvasToJSON(c)
+	result, err := canvas.CanvasToJSON(convertedCanvas)
 	if err != nil {
 		return "", fmt.Errorf("failed to convert canvas to JSON: %w", err)
 	}
@@ -239,18 +257,21 @@ func textToCanvas(input string) (string, error) {
 
 func validateAndPrettyPrintCanvas(input string) (string, error) {
 	// Parse the canvas
-	var c jsoncanvas.Canvas
-	if err := json.Unmarshal([]byte(input), &c); err != nil {
+	var inputCanvas jsoncanvas.Canvas
+
+	err := json.Unmarshal([]byte(input), &inputCanvas)
+	if err != nil {
 		return "", fmt.Errorf("failed to parse canvas JSON: %w", err)
 	}
 
 	// Validate the canvas
-	if err := c.Validate(); err != nil {
+	err = inputCanvas.Validate()
+	if err != nil {
 		return "", fmt.Errorf("invalid canvas: %w", err)
 	}
 
 	// Pretty print
-	result, err := canvas.CanvasToJSON(&c)
+	result, err := canvas.CanvasToJSON(&inputCanvas)
 	if err != nil {
 		return "", fmt.Errorf("failed to convert canvas to JSON: %w", err)
 	}
@@ -263,11 +284,18 @@ func writeOutput(output, filePath string) error {
 	if filePath == "" {
 		writer = os.Stdout
 	} else {
-		file, err := os.Create(filePath)
+		file, err := os.Create(filePath) //nolint:gosec //expected behavior
 		if err != nil {
 			return fmt.Errorf("failed to create output file: %w", err)
 		}
-		defer file.Close()
+
+		defer func() {
+			err := file.Close()
+			if err != nil {
+				panic(fmt.Errorf("error closing output file: %w", err))
+			}
+		}()
+
 		writer = file
 	}
 

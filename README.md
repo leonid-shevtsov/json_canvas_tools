@@ -7,7 +7,6 @@ Convert canvas to/from text (Markdown)
 - Convert [JSON Canvas](https://jsoncanvas.org) into Markdown
   - Treats edges as nesting
   - Treats groups as headings
-- Convert Markdown lists into JSON Canvas
 - Convert simple one-item-per-line text files into JSON Canvas (without Markdown formatting)
 
 ## Usage

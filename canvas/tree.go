@@ -12,13 +12,16 @@ func buildNodeLookupMap(nodes []*jsoncanvas.Node) map[string]*jsoncanvas.Node {
 	for _, node := range nodes {
 		nodesByID[node.ID] = node
 	}
+
 	return nodesByID
 }
 
 // separateGroupAndNonGroupNodes separates nodes into groups and non-groups
 func separateGroupAndNonGroupNodes(nodes []*jsoncanvas.Node) ([]*jsoncanvas.Node, []*jsoncanvas.Node) {
-	var groups []*jsoncanvas.Node
-	var nonGroupNodes []*jsoncanvas.Node
+	var (
+		groups        []*jsoncanvas.Node
+		nonGroupNodes []*jsoncanvas.Node
+	)
 
 	for _, node := range nodes {
 		if node.Type == "group" {
@@ -50,6 +53,7 @@ func buildAdjacencyGraph(edges []*jsoncanvas.Edge) map[string][]string {
 	for _, edge := range edges {
 		graph[edge.FromNode] = append(graph[edge.FromNode], edge.ToNode)
 	}
+
 	return graph
 }
 
@@ -59,6 +63,7 @@ func getDestinationNodeIDs(edges []*jsoncanvas.Edge) map[string]bool {
 	for _, edge := range edges {
 		destIDs[edge.ToNode] = true
 	}
+
 	return destIDs
 }
 
@@ -114,6 +119,7 @@ func buildRemainingTree(nonGroupNodes, groups []*jsoncanvas.Node, edges []*jsonc
 
 	// Find root nodes that don't belong to any group
 	var rootNodes []*jsoncanvas.Node
+
 	for _, node := range nonGroupNodes {
 		if !destIDs[node.ID] && !nodeInAnyGroup(node, groups) {
 			rootNodes = append(rootNodes, node)

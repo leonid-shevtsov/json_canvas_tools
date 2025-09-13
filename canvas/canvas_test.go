@@ -9,7 +9,7 @@ import (
 )
 
 func TestListToCanvas(t *testing.T) {
-	tests := []struct {
+	examples := []struct {
 		name     string
 		lines    []string
 		expected *jsoncanvas.Canvas
@@ -74,16 +74,16 @@ func TestListToCanvas(t *testing.T) {
 		},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := ListToCanvas(tt.lines)
+	for _, example := range examples {
+		t.Run(example.name, func(t *testing.T) {
+			result := ListToCanvas(example.lines)
 
 			// Check that we have the right number of nodes
-			assert.Equal(t, len(tt.expected.Nodes), len(result.Nodes))
-			assert.Equal(t, len(tt.expected.Edges), len(result.Edges))
+			assert.Len(t, result.Nodes, len(example.expected.Nodes))
+			assert.Len(t, result.Edges, len(example.expected.Edges))
 
 			// Check node properties (excluding ID which is random)
-			for i, expectedNode := range tt.expected.Nodes {
+			for i, expectedNode := range example.expected.Nodes {
 				if i < len(result.Nodes) {
 					actualNode := result.Nodes[i]
 					assert.Equal(t, expectedNode.Type, actualNode.Type)

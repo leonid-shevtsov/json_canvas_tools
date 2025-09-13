@@ -1,0 +1,27 @@
+version: 2
+linters:
+  default: all
+  disable:
+    # don't need such strictness
+    - depguard
+    - err113
+    - exhaustruct
+    - forbidigo
+    - godot
+    - revive
+    - paralleltest
+    - testpackage
+    # deprecated
+    - wsl
+  settings:
+    varnamelen:
+      ignore-names:
+        - i
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - funlen
+formatters:
+  enable:
+    - goimports

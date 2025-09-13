@@ -1,8 +1,8 @@
 module json-canvas-tools
 
-go 1.22.0
+go 1.25
 
-toolchain go1.23.0
+toolchain go1.25.1
 
 require (
 	github.com/google/uuid v1.5.0
