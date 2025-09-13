@@ -64,7 +64,7 @@ setup() {
     # Build the tool if it doesn't exist
     if [ ! -f "../jct" ]; then
         echo "Building jct..."
-        cd .. && go build -o jct jct.go && cd test
+        cd .. && GOEXPERIMENT=jsonv2 go build -o jct jct.go && cd test
     fi
 
     # Create output directory
@@ -223,7 +223,7 @@ test_empty_input() {
 
     output=$(echo "" | ../jct --to-format canvas)
 
-    if echo "$output" | grep -q '"nodes": null'; then
+    if echo "$output" | grep -q '"nodes": \[\]'; then
         print_success
     else
         print_failure "Empty input handling failed"

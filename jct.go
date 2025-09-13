@@ -1,7 +1,7 @@
 package main
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"flag"
 	"fmt"
 	"io"
@@ -96,6 +96,8 @@ func determineInputFormat(formatFlag, fileFlag string) (Format, error) {
 			return Format(formatFlag), nil
 		case FormatMarkdown:
 			return "", fmt.Errorf("invalid input format: %s (supported: canvas, text)", formatFlag)
+		default:
+			return "", fmt.Errorf("invalid input format: %s (supported: canvas, text)", formatFlag)
 		}
 	}
 
@@ -138,6 +140,17 @@ func determineOutputFormat(formatFlag, fileFlag string) (Format, error) {
 func readInput(filePath string) (string, error) {
 	var reader io.Reader
 	if filePath == "" {
+		// Check if stdin has data available
+		stat, err := os.Stdin.Stat()
+		if err != nil {
+			return "", fmt.Errorf("failed to stat stdin: %w", err)
+		}
+
+		// If stdin is not a pipe or has no data, return empty string
+		if (stat.Mode()&os.ModeCharDevice) != 0 || stat.Size() == 0 {
+			return "", nil
+		}
+
 		reader = os.Stdin
 	} else {
 		file, err := os.Open(filePath) //nolint:gosec //expected behavior

@@ -1,14 +1,14 @@
 .PHONY: build test clean snapshot release
 
 build:
-	go build -o jct jct.go
+	GOEXPERIMENT=jsonv2 go build -o jct jct.go
 
 test:
-	go test ./canvas -v
+	GOEXPERIMENT=jsonv2 go test ./canvas -v
 	cd test && ./integration_test.sh
 
 lint:
-	golangci-lint run ./...
+	GOEXPERIMENT=jsonv2 golangci-lint run ./...
 
 clean:
 	rm -rf dist/
