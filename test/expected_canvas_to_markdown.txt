@@ -1,5 +1,9 @@
-- [[example.md]]
-- https://example.com
+- [ ] Outside Group
+
 - [ ] Root Task
   - [ ] Subtask 1
-- [ ] Group Node
+
+## Group Node
+
+- [[example.md]]
+  - https://example.com

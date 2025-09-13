@@ -2,13 +2,21 @@
 
 Convert canvas to/from text (Markdown)
 
-**Usage:**
+## Features
+
+- Convert [JSON Canvas](https://jsoncanvas.org) into Markdown
+  - Treats edges as nesting
+  - Treats groups as headings
+- Convert Markdown lists into JSON Canvas
+- Convert simple one-item-per-line text files into JSON Canvas (without Markdown formatting)
+
+## Usage
 
 ```bash
 jct [flags]
 ```
 
-**Flags:**
+### Flags
 
 - `--from <file>` - Input file (default: stdin)
 - `--to <file>` - Output file (default: stdout)
@@ -16,13 +24,13 @@ jct [flags]
 - `--to-format <format>` - Output format: canvas, markdown (default: auto-detect)
 - `--help` - Show help message
 
-**Formats:**
+### Formats
 
 - `canvas` - JSONCanvas format (.json files)
 - `text` - Plain text, one item per line
 - `markdown` - Hierarchical list with checkboxes
 
-**Examples:**
+## Examples
 
 ```bash
 # Convert canvas to markdown
@@ -37,14 +45,6 @@ jct --from canvas.json --to-format canvas
 # Convert text to markdown via canvas
 echo -e "Task 1\nTask 2" | jct --to-format markdown
 ```
-
-**Features:**
-
-- Auto-detection of input format based on file extension or content
-- Support for all conversion combinations
-- File and stdin/stdout I/O
-- Canvas validation and pretty-printing
-- Comprehensive error handling
 
 ---
 

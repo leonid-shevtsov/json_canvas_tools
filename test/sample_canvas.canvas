@@ -22,28 +22,37 @@
       "id": "3",
       "type": "group",
       "x": 320,
-      "y": 0,
+      "y": 50,
       "width": 200,
-      "height": 100,
+      "height": 150,
       "label": "Group Node"
     },
     {
       "id": "4",
       "type": "file",
-      "x": 320,
-      "y": 120,
-      "width": 200,
+      "x": 350,
+      "y": 80,
+      "width": 150,
       "height": 60,
       "file": "example.md"
     },
     {
       "id": "5",
       "type": "link",
-      "x": 320,
-      "y": 200,
-      "width": 200,
+      "x": 350,
+      "y": 150,
+      "width": 150,
       "height": 60,
       "url": "https://example.com"
+    },
+    {
+      "id": "6",
+      "type": "text",
+      "x": 350,
+      "y": 220,
+      "width": 150,
+      "height": 60,
+      "text": "Outside Group"
     }
   ],
   "edges": [
@@ -51,6 +60,11 @@
       "id": "edge1",
       "fromNode": "1",
       "toNode": "2"
+    },
+    {
+      "id": "edge2",
+      "fromNode": "4",
+      "toNode": "5"
     }
   ]
 }

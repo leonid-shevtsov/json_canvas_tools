@@ -8,8 +8,9 @@ import (
 	"os"
 	"strings"
 
+	"json-canvas-tools/canvas"
+
 	jsoncanvas "github.com/supersonicpineapple/go-jsoncanvas/canvas"
-	canvasmod "json-canvas-tools/canvas"
 )
 
 // Version information set by GoReleaser
@@ -29,12 +30,12 @@ const (
 
 func main() {
 	var (
-		fromFile     = flag.String("from", "", "Input file (default: stdin)")
-		toFile       = flag.String("to", "", "Output file (default: stdout)")
-		fromFormat   = flag.String("from-format", "", "Input format: canvas, text (default: auto-detect)")
-		toFormat     = flag.String("to-format", "", "Output format: canvas, markdown (default: auto-detect)")
-		help         = flag.Bool("help", false, "Show help")
-		showVersion  = flag.Bool("version", false, "Show version information")
+		fromFile    = flag.String("from", "", "Input file (default: stdin)")
+		toFile      = flag.String("to", "", "Output file (default: stdout)")
+		fromFormat  = flag.String("from-format", "", "Input format: canvas, text (default: auto-detect)")
+		toFormat    = flag.String("to-format", "", "Output format: canvas, markdown (default: auto-detect)")
+		help        = flag.Bool("help", false, "Show help")
+		showVersion = flag.Bool("version", false, "Show version information")
 	)
 	flag.Parse()
 
@@ -119,7 +120,7 @@ func determineOutputFormat(formatFlag, fileFlag string) (Format, error) {
 
 	// Auto-detect based on file extension
 	if fileFlag != "" {
-		if strings.HasSuffix(fileFlag, ".json") {
+		if strings.HasSuffix(fileFlag, ".json") || strings.HasSuffix(fileFlag, ".canvas") {
 			return FormatCanvas, nil
 		}
 		return FormatMarkdown, nil
@@ -204,7 +205,7 @@ func canvasToMarkdown(input string) (string, error) {
 	}
 
 	// Convert to markdown
-	result, err := canvasmod.CanvasToListString(&c)
+	result, err := canvas.CanvasToListString(&c)
 	if err != nil {
 		return "", fmt.Errorf("failed to convert canvas to list: %w", err)
 	}
@@ -225,10 +226,10 @@ func textToCanvas(input string) (string, error) {
 	}
 
 	// Convert to canvas
-	c := canvasmod.ListToCanvas(nonEmptyLines)
+	c := canvas.ListToCanvas(nonEmptyLines)
 
 	// Convert to JSON
-	result, err := canvasmod.CanvasToJSON(c)
+	result, err := canvas.CanvasToJSON(c)
 	if err != nil {
 		return "", fmt.Errorf("failed to convert canvas to JSON: %w", err)
 	}
@@ -249,7 +250,7 @@ func validateAndPrettyPrintCanvas(input string) (string, error) {
 	}
 
 	// Pretty print
-	result, err := canvasmod.CanvasToJSON(&c)
+	result, err := canvas.CanvasToJSON(&c)
 	if err != nil {
 		return "", fmt.Errorf("failed to convert canvas to JSON: %w", err)
 	}
@@ -311,6 +312,5 @@ Examples:
 
 Auto-detection:
   - Input format is auto-detected based on file extension or JSON structure
-  - Output format defaults to markdown for stdout, canvas for .json files
-`)
+  - Output format defaults to markdown for stdout, canvas for .json files`)
 }

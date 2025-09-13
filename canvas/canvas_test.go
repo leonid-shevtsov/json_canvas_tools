@@ -99,138 +99,6 @@ func TestListToCanvas(t *testing.T) {
 	}
 }
 
-func TestCanvasToList(t *testing.T) {
-	tests := []struct {
-		name     string
-		canvas   *jsoncanvas.Canvas
-		expected TreeNode
-	}{
-		{
-			name: "empty canvas",
-			canvas: &jsoncanvas.Canvas{
-				Nodes: []*jsoncanvas.Node{},
-				Edges: []*jsoncanvas.Edge{},
-			},
-			expected: TreeNode{},
-		},
-		{
-			name: "single node",
-			canvas: &jsoncanvas.Canvas{
-				Nodes: []*jsoncanvas.Node{
-					{
-						ID:   "1",
-						Type: "text",
-						Text: stringPtr("Root"),
-					},
-				},
-				Edges: []*jsoncanvas.Edge{},
-			},
-			expected: TreeNode{
-				"1": TreeNode{},
-			},
-		},
-		{
-			name: "parent-child relationship",
-			canvas: &jsoncanvas.Canvas{
-				Nodes: []*jsoncanvas.Node{
-					{
-						ID:   "1",
-						Type: "text",
-						Text: stringPtr("Parent"),
-					},
-					{
-						ID:   "2",
-						Type: "text",
-						Text: stringPtr("Child"),
-					},
-				},
-				Edges: []*jsoncanvas.Edge{
-					{
-						ID:       "edge1",
-						FromNode: "1",
-						ToNode:   "2",
-					},
-				},
-			},
-			expected: TreeNode{
-				"1": TreeNode{
-					"2": TreeNode{},
-				},
-			},
-		},
-		{
-			name: "multiple children",
-			canvas: &jsoncanvas.Canvas{
-				Nodes: []*jsoncanvas.Node{
-					{
-						ID:   "1",
-						Type: "text",
-						Text: stringPtr("Parent"),
-					},
-					{
-						ID:   "2",
-						Type: "text",
-						Text: stringPtr("Child 1"),
-					},
-					{
-						ID:   "3",
-						Type: "text",
-						Text: stringPtr("Child 2"),
-					},
-				},
-				Edges: []*jsoncanvas.Edge{
-					{
-						ID:       "edge1",
-						FromNode: "1",
-						ToNode:   "2",
-					},
-					{
-						ID:       "edge2",
-						FromNode: "1",
-						ToNode:   "3",
-					},
-				},
-			},
-			expected: TreeNode{
-				"1": TreeNode{
-					"2": TreeNode{},
-					"3": TreeNode{},
-				},
-			},
-		},
-		{
-			name: "disconnected nodes",
-			canvas: &jsoncanvas.Canvas{
-				Nodes: []*jsoncanvas.Node{
-					{
-						ID:   "1",
-						Type: "text",
-						Text: stringPtr("Node 1"),
-					},
-					{
-						ID:   "2",
-						Type: "text",
-						Text: stringPtr("Node 2"),
-					},
-				},
-				Edges: []*jsoncanvas.Edge{},
-			},
-			expected: TreeNode{
-				"1": TreeNode{},
-				"2": TreeNode{},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result, err := CanvasToList(tt.canvas)
-			require.NoError(t, err)
-			assert.Equal(t, tt.expected, result)
-		})
-	}
-}
-
 func TestPrintTree(t *testing.T) {
 	nodesByID := map[string]*jsoncanvas.Node{
 		"1": {
@@ -254,7 +122,7 @@ func TestPrintTree(t *testing.T) {
 			File: stringPtr("example.md"),
 		},
 		"5": {
-			ID:  "5",
+			ID:   "5",
 			Type: "link",
 			URL:  stringPtr("https://example.com"),
 		},

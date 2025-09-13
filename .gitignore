@@ -64,10 +64,5 @@ tmp/
 *.backup
 *.old
 
-# Test artifacts
-test_output.txt
-test_output.json
-test_output.md
-
 # GoReleaser artifacts
 dist/

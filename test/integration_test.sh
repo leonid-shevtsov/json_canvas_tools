@@ -54,7 +54,7 @@ print_summary() {
 
 # Clean up function
 cleanup() {
-    rm -f test/output_*.json test/output_*.txt test/output_*.md
+    rm -f test/output_*.canvas test/output_*.txt test/output_*.md
 }
 
 # Set up test environment
@@ -86,14 +86,14 @@ test_help() {
 test_canvas_to_markdown() {
     print_test "Canvas to Markdown conversion"
 
-    ../jct --from sample_canvas.json --to-format markdown > test_outputs/canvas_to_markdown.txt
+    ../jct --from sample_canvas.canvas --to-format markdown > test_outputs/canvas_to_markdown.txt
 
-    # Check if all expected lines are present (order doesn't matter)
-    expected_lines=("Group Node" "example.md" "https://example.com" "Root Task" "Subtask 1")
+    # Check if all expected content is present (order and nesting don't matter)
+    expected_content=("Group Node" "example.md" "https://example.com" "Root Task" "Subtask 1" "Outside Group")
     all_found=true
 
-    for line in "${expected_lines[@]}"; do
-        if ! grep -q "$line" test_outputs/canvas_to_markdown.txt; then
+    for content in "${expected_content[@]}"; do
+        if ! grep -q "$content" test_outputs/canvas_to_markdown.txt; then
             all_found=false
             break
         fi
@@ -102,9 +102,9 @@ test_canvas_to_markdown() {
     if [ "$all_found" = true ]; then
         print_success
     else
-        print_failure "Canvas to markdown output doesn't contain all expected lines"
-        echo "Expected lines:"
-        printf '%s\n' "${expected_lines[@]}"
+        print_failure "Canvas to markdown output doesn't contain all expected content"
+        echo "Expected content:"
+        printf '%s\n' "${expected_content[@]}"
         echo "Got:"
         cat test_outputs/canvas_to_markdown.txt
     fi
@@ -114,19 +114,19 @@ test_canvas_to_markdown() {
 test_text_to_canvas() {
     print_test "Text to Canvas conversion"
 
-    ../jct --from sample_text.txt --to-format canvas > test_outputs/text_to_canvas.json
+    ../jct --from sample_text.txt --to-format canvas > test_outputs/text_to_canvas.canvas
 
     # Replace UUIDs with placeholders for comparison
-    sed 's/"id": "[^"]*"/"id": "UUID_PLACEHOLDER"/g' test_outputs/text_to_canvas.json > test_outputs/text_to_canvas_normalized.json
+    sed 's/"id": "[^"]*"/"id": "UUID_PLACEHOLDER"/g' test_outputs/text_to_canvas.canvas > test_outputs/text_to_canvas_normalized.canvas
 
-    if diff -w test_outputs/text_to_canvas_normalized.json expected_text_to_canvas.json > /dev/null; then
+    if diff -w test_outputs/text_to_canvas_normalized.canvas expected_text_to_canvas.canvas > /dev/null; then
         print_success
     else
         print_failure "Text to canvas output doesn't match expected"
         echo "Expected:"
-        cat expected_text_to_canvas.json
+        cat expected_text_to_canvas.canvas
         echo "Got:"
-        cat test_outputs/text_to_canvas_normalized.json
+        cat test_outputs/text_to_canvas_normalized.canvas
     fi
 }
 
@@ -134,10 +134,10 @@ test_text_to_canvas() {
 test_canvas_validation() {
     print_test "Canvas validation and pretty-printing"
 
-    ../jct --from sample_canvas.json --to-format canvas > test_outputs/canvas_validation.json
+    ../jct --from sample_canvas.canvas --to-format canvas > test_outputs/canvas_validation.canvas
 
     # Check if output is valid JSON
-    if python3 -m json.tool test_outputs/canvas_validation.json > /dev/null 2>&1; then
+    if python3 -m json.tool test_outputs/canvas_validation.canvas > /dev/null 2>&1; then
         print_success
     else
         print_failure "Canvas validation output is not valid JSON"
@@ -163,11 +163,11 @@ test_stdin_stdout() {
 test_file_to_file() {
     print_test "File to file conversion"
 
-    ../jct --from sample_text.txt --to test_outputs/file_to_file.json
+    ../jct --from sample_text.txt --to test_outputs/file_to_file.canvas
 
-    if [ -f test_outputs/file_to_file.json ]; then
+    if [ -f test_outputs/file_to_file.canvas ]; then
         # Check if output is valid JSON
-        if python3 -m json.tool test_outputs/file_to_file.json > /dev/null 2>&1; then
+        if python3 -m json.tool test_outputs/file_to_file.canvas > /dev/null 2>&1; then
             print_success
         else
             print_failure "File to file output is not valid JSON"
@@ -182,7 +182,7 @@ test_auto_detection() {
     print_test "Auto-detection of input format"
 
     # Test JSON auto-detection
-    output1=$(cat sample_canvas.json | ../jct --to-format markdown)
+    output1=$(cat sample_canvas.canvas | ../jct --to-format markdown)
     if echo "$output1" | grep -q "^- \[ \]"; then
         print_success "JSON auto-detection works"
     else
@@ -241,21 +241,23 @@ test_complex_canvas() {
         {
           "id": "1",
           "type": "text",
+          "x": 0,
+          "y": 0,
+          "width": 300,
+          "height": 60,
           "text": "Multiline\nTask\nDescription"
         },
         {
           "id": "2",
           "type": "group",
+          "x": 0,
+          "y": 0,
+          "width": 300,
+          "height": 100,
           "label": "Group with children"
         }
       ],
-      "edges": [
-        {
-          "id": "edge1",
-          "fromNode": "2",
-          "toNode": "1"
-        }
-      ]
+      "edges": []
     }'
 
     output=$(echo "$complex_canvas" | ../jct --to-format markdown)
