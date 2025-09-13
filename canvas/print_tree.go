@@ -3,6 +3,7 @@ package canvas
 import (
 	"encoding/json/v2"
 	"fmt"
+	"sort"
 	"strings"
 
 	"json-canvas-tools/jsoncanvasext"
@@ -24,30 +25,69 @@ func PrintTree(nodesByID map[string]*jsoncanvasext.Node, tree TreeNode, indent i
 	return result.String()
 }
 
+// formatUnknownAttributes formats unknown attributes as key=value pairs
+func formatUnknownAttributes(unknown map[string]any) string {
+	if len(unknown) == 0 {
+		return ""
+	}
+
+	var pairs []string
+	// Sort keys for consistent output
+	keys := make([]string, 0, len(unknown))
+	for k := range unknown {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
+	for _, k := range keys {
+		v := unknown[k]
+		pairs = append(pairs, fmt.Sprintf("%s=%v", k, v))
+	}
+
+	return " (" + strings.Join(pairs, ", ") + ")"
+}
+
 func printNode(result *strings.Builder, node *jsoncanvasext.Node, spaces string) {
 	switch {
 	case node.Text != nil && *node.Text != "":
-		printTextNode(result, *node.Text, spaces)
+		printTextNode(result, *node.Text, spaces, node.Unknown)
 	case node.Label != nil && *node.Label != "":
-		result.WriteString(fmt.Sprintf("%s- [ ] %s\n", spaces, *node.Label))
+		printLabelNode(result, *node.Label, spaces, node.Unknown)
 	case node.File != nil && *node.File != "":
-		result.WriteString(fmt.Sprintf("%s- [[%s]]\n", spaces, *node.File))
+		printFileNode(result, *node.File, spaces, node.Unknown)
 	case node.URL != nil && *node.URL != "":
-		result.WriteString(fmt.Sprintf("%s- %s\n", spaces, *node.URL))
+		printURLNode(result, *node.URL, spaces, node.Unknown)
 	default:
 		printRawJSON(result, node, spaces)
 	}
 }
 
-func printTextNode(result *strings.Builder, text string, spaces string) {
+func printTextNode(result *strings.Builder, text string, spaces string, unknown map[string]any) {
 	lines := strings.Split(text, "\n")
+	unknownAttrs := formatUnknownAttributes(unknown)
+
 	for i, line := range lines {
 		if i == 0 {
-			result.WriteString(fmt.Sprintf("%s- [ ] %s\n", spaces, line))
+			result.WriteString(fmt.Sprintf("%s- [ ] %s%s\n", spaces, line, unknownAttrs))
 		} else {
 			result.WriteString(fmt.Sprintf("%s  %s\n", spaces, line))
 		}
 	}
+}
+
+func printLabelNode(result *strings.Builder, label string, spaces string, unknown map[string]any) {
+	unknownAttrs := formatUnknownAttributes(unknown)
+	result.WriteString(fmt.Sprintf("%s- [ ] %s%s\n", spaces, label, unknownAttrs))
+}
+
+func printFileNode(result *strings.Builder, file string, spaces string, unknown map[string]any) {
+	unknownAttrs := formatUnknownAttributes(unknown)
+	result.WriteString(fmt.Sprintf("%s- [[%s]]%s\n", spaces, file, unknownAttrs))
+}
+
+func printURLNode(result *strings.Builder, url string, spaces string, unknown map[string]any) {
+	unknownAttrs := formatUnknownAttributes(unknown)
+	result.WriteString(fmt.Sprintf("%s- %s%s\n", spaces, url, unknownAttrs))
 }
 
 func printRawJSON(result *strings.Builder, node *jsoncanvasext.Node, spaces string) {
