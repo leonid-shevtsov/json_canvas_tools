@@ -101,7 +101,7 @@ func determineInputFormat(formatFlag, fileFlag string) (Format, error) {
 
 	// Auto-detect based on file extension or content
 	if fileFlag != "" {
-		if strings.HasSuffix(fileFlag, ".json") {
+		if strings.HasSuffix(fileFlag, ".json") || strings.HasSuffix(fileFlag, ".canvas") {
 			return FormatCanvas, nil
 		}
 
