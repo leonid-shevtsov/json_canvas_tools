@@ -3,6 +3,8 @@ package canvas
 import (
 	"testing"
 
+	"json-canvas-tools/jsoncanvasext"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	jsoncanvas "github.com/supersonicpineapple/go-jsoncanvas/canvas"
@@ -12,28 +14,30 @@ func TestListToCanvas(t *testing.T) {
 	examples := []struct {
 		name     string
 		lines    []string
-		expected *jsoncanvas.Canvas
+		expected *jsoncanvasext.Canvas
 	}{
 		{
 			name:  "empty list",
 			lines: []string{},
-			expected: &jsoncanvas.Canvas{
-				Nodes: []*jsoncanvas.Node{},
+			expected: &jsoncanvasext.Canvas{
+				Nodes: []*jsoncanvasext.Node{},
 				Edges: []*jsoncanvas.Edge{},
 			},
 		},
 		{
 			name:  "single line",
 			lines: []string{"Task 1"},
-			expected: &jsoncanvas.Canvas{
-				Nodes: []*jsoncanvas.Node{
+			expected: &jsoncanvasext.Canvas{
+				Nodes: []*jsoncanvasext.Node{
 					{
-						Type:   "text",
-						X:      0,
-						Y:      0,
-						Width:  300,
-						Height: 60,
-						Text:   stringPtr("Task 1"),
+						Node: jsoncanvas.Node{
+							Type:   "text",
+							X:      0,
+							Y:      0,
+							Width:  300,
+							Height: 60,
+							Text:   stringPtr("Task 1"),
+						},
 					},
 				},
 				Edges: []*jsoncanvas.Edge{},
@@ -42,31 +46,37 @@ func TestListToCanvas(t *testing.T) {
 		{
 			name:  "multiple lines",
 			lines: []string{"Task 1", "Task 2", "Task 3"},
-			expected: &jsoncanvas.Canvas{
-				Nodes: []*jsoncanvas.Node{
+			expected: &jsoncanvasext.Canvas{
+				Nodes: []*jsoncanvasext.Node{
 					{
-						Type:   "text",
-						X:      0,
-						Y:      0,
-						Width:  300,
-						Height: 60,
-						Text:   stringPtr("Task 1"),
+						Node: jsoncanvas.Node{
+							Type:   "text",
+							X:      0,
+							Y:      0,
+							Width:  300,
+							Height: 60,
+							Text:   stringPtr("Task 1"),
+						},
 					},
 					{
-						Type:   "text",
-						X:      0,
-						Y:      70,
-						Width:  300,
-						Height: 60,
-						Text:   stringPtr("Task 2"),
+						Node: jsoncanvas.Node{
+							Type:   "text",
+							X:      0,
+							Y:      70,
+							Width:  300,
+							Height: 60,
+							Text:   stringPtr("Task 2"),
+						},
 					},
 					{
-						Type:   "text",
-						X:      0,
-						Y:      140,
-						Width:  300,
-						Height: 60,
-						Text:   stringPtr("Task 3"),
+						Node: jsoncanvas.Node{
+							Type:   "text",
+							X:      0,
+							Y:      140,
+							Width:  300,
+							Height: 60,
+							Text:   stringPtr("Task 3"),
+						},
 					},
 				},
 				Edges: []*jsoncanvas.Edge{},
@@ -100,31 +110,41 @@ func TestListToCanvas(t *testing.T) {
 }
 
 func TestPrintTree(t *testing.T) {
-	nodesByID := map[string]*jsoncanvas.Node{
+	nodesByID := map[string]*jsoncanvasext.Node{
 		"1": {
-			ID:   "1",
-			Type: "text",
-			Text: stringPtr("Root Task"),
+			Node: jsoncanvas.Node{
+				ID:   "1",
+				Type: "text",
+				Text: stringPtr("Root Task"),
+			},
 		},
 		"2": {
-			ID:   "2",
-			Type: "text",
-			Text: stringPtr("Subtask 1"),
+			Node: jsoncanvas.Node{
+				ID:   "2",
+				Type: "text",
+				Text: stringPtr("Subtask 1"),
+			},
 		},
 		"3": {
-			ID:    "3",
-			Type:  "group",
-			Label: stringPtr("Group Node"),
+			Node: jsoncanvas.Node{
+				ID:    "3",
+				Type:  "group",
+				Label: stringPtr("Group Node"),
+			},
 		},
 		"4": {
-			ID:   "4",
-			Type: "file",
-			File: stringPtr("example.md"),
+			Node: jsoncanvas.Node{
+				ID:   "4",
+				Type: "file",
+				File: stringPtr("example.md"),
+			},
 		},
 		"5": {
-			ID:   "5",
-			Type: "link",
-			URL:  stringPtr("https://example.com"),
+			Node: jsoncanvas.Node{
+				ID:   "5",
+				Type: "link",
+				URL:  stringPtr("https://example.com"),
+			},
 		},
 	}
 
@@ -153,17 +173,21 @@ func TestPrintTree(t *testing.T) {
 }
 
 func TestCanvasToListString(t *testing.T) {
-	canvas := &jsoncanvas.Canvas{
-		Nodes: []*jsoncanvas.Node{
+	canvas := &jsoncanvasext.Canvas{
+		Nodes: []*jsoncanvasext.Node{
 			{
-				ID:   "1",
-				Type: "text",
-				Text: stringPtr("Root Task"),
+				Node: jsoncanvas.Node{
+					ID:   "1",
+					Type: "text",
+					Text: stringPtr("Root Task"),
+				},
 			},
 			{
-				ID:   "2",
-				Type: "text",
-				Text: stringPtr("Subtask 1"),
+				Node: jsoncanvas.Node{
+					ID:   "2",
+					Type: "text",
+					Text: stringPtr("Subtask 1"),
+				},
 			},
 		},
 		Edges: []*jsoncanvas.Edge{
@@ -183,12 +207,14 @@ func TestCanvasToListString(t *testing.T) {
 }
 
 func TestCanvasToJSON(t *testing.T) {
-	canvas := &jsoncanvas.Canvas{
-		Nodes: []*jsoncanvas.Node{
+	canvas := &jsoncanvasext.Canvas{
+		Nodes: []*jsoncanvasext.Node{
 			{
-				ID:   "1",
-				Type: "text",
-				Text: stringPtr("Test Node"),
+				Node: jsoncanvas.Node{
+					ID:   "1",
+					Type: "text",
+					Text: stringPtr("Test Node"),
+				},
 			},
 		},
 		Edges: []*jsoncanvas.Edge{},
@@ -205,11 +231,13 @@ func TestCanvasToJSON(t *testing.T) {
 }
 
 func TestPrintTreeWithMultilineText(t *testing.T) {
-	nodesByID := map[string]*jsoncanvas.Node{
+	nodesByID := map[string]*jsoncanvasext.Node{
 		"1": {
-			ID:   "1",
-			Type: "text",
-			Text: stringPtr("Line 1\nLine 2\nLine 3"),
+			Node: jsoncanvas.Node{
+				ID:   "1",
+				Type: "text",
+				Text: stringPtr("Line 1\nLine 2\nLine 3"),
+			},
 		},
 	}
 
@@ -231,10 +259,12 @@ func TestPrintTreeWithMultilineText(t *testing.T) {
 }
 
 func TestPrintTreeWithFallback(t *testing.T) {
-	nodesByID := map[string]*jsoncanvas.Node{
+	nodesByID := map[string]*jsoncanvasext.Node{
 		"1": {
-			ID:   "1",
-			Type: "unknown",
+			Node: jsoncanvas.Node{
+				ID:   "1",
+				Type: "unknown",
+			},
 		},
 	}
 

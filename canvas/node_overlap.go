@@ -1,9 +1,9 @@
 package canvas
 
-import jsoncanvas "github.com/supersonicpineapple/go-jsoncanvas/canvas"
+import "json-canvas-tools/jsoncanvasext"
 
 // nodesOverlap checks if two nodes overlap spatially
-func nodesOverlap(groupNode, node *jsoncanvas.Node) bool {
+func nodesOverlap(groupNode, node *jsoncanvasext.Node) bool {
 	// Check if the two rectangles intersect in both X and Y dimensions
 	// Two rectangles overlap if they intersect in both dimensions
 
@@ -19,7 +19,7 @@ func nodesOverlap(groupNode, node *jsoncanvas.Node) bool {
 }
 
 // nodeInAnyGroup checks if a node overlaps with any group
-func nodeInAnyGroup(node *jsoncanvas.Node, groups []*jsoncanvas.Node) bool {
+func nodeInAnyGroup(node *jsoncanvasext.Node, groups []*jsoncanvasext.Node) bool {
 	for _, group := range groups {
 		if nodesOverlap(group, node) {
 			return true

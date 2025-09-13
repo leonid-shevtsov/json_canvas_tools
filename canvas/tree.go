@@ -1,14 +1,16 @@
 package canvas
 
 import (
+	"json-canvas-tools/jsoncanvasext"
+
 	jsoncanvas "github.com/supersonicpineapple/go-jsoncanvas/canvas"
 )
 
 type TreeNode map[string]TreeNode
 
 // buildNodeLookupMap creates a map of node ID to node for quick lookup
-func buildNodeLookupMap(nodes []*jsoncanvas.Node) map[string]*jsoncanvas.Node {
-	nodesByID := make(map[string]*jsoncanvas.Node)
+func buildNodeLookupMap(nodes []*jsoncanvasext.Node) map[string]*jsoncanvasext.Node {
+	nodesByID := make(map[string]*jsoncanvasext.Node)
 	for _, node := range nodes {
 		nodesByID[node.ID] = node
 	}
@@ -17,10 +19,10 @@ func buildNodeLookupMap(nodes []*jsoncanvas.Node) map[string]*jsoncanvas.Node {
 }
 
 // separateGroupAndNonGroupNodes separates nodes into groups and non-groups
-func separateGroupAndNonGroupNodes(nodes []*jsoncanvas.Node) ([]*jsoncanvas.Node, []*jsoncanvas.Node) {
+func separateGroupAndNonGroupNodes(nodes []*jsoncanvasext.Node) ([]*jsoncanvasext.Node, []*jsoncanvasext.Node) {
 	var (
-		groups        []*jsoncanvas.Node
-		nonGroupNodes []*jsoncanvas.Node
+		groups        []*jsoncanvasext.Node
+		nonGroupNodes []*jsoncanvasext.Node
 	)
 
 	for _, node := range nodes {
@@ -35,8 +37,8 @@ func separateGroupAndNonGroupNodes(nodes []*jsoncanvas.Node) ([]*jsoncanvas.Node
 }
 
 // findOverlappingNodes finds all nodes that overlap with a group
-func findOverlappingNodes(group *jsoncanvas.Node, nodes []*jsoncanvas.Node) []*jsoncanvas.Node {
-	var overlappingNodes []*jsoncanvas.Node
+func findOverlappingNodes(group *jsoncanvasext.Node, nodes []*jsoncanvasext.Node) []*jsoncanvasext.Node {
+	var overlappingNodes []*jsoncanvasext.Node
 
 	for _, node := range nodes {
 		if nodesOverlap(group, node) {
@@ -68,7 +70,7 @@ func getDestinationNodeIDs(edges []*jsoncanvas.Edge) map[string]bool {
 }
 
 // buildTreeForNodes builds a tree structure for a set of nodes
-func buildTreeForNodes(rootNodes, allNodes []*jsoncanvas.Node, graph map[string][]string) TreeNode {
+func buildTreeForNodes(rootNodes, allNodes []*jsoncanvasext.Node, graph map[string][]string) TreeNode {
 	tree := make(TreeNode)
 	walkedNodes := make(map[string]bool)
 
@@ -112,13 +114,13 @@ func buildTreeForNodes(rootNodes, allNodes []*jsoncanvas.Node, graph map[string]
 }
 
 // buildRemainingTree builds a tree for nodes that don't belong to any group
-func buildRemainingTree(nonGroupNodes, groups []*jsoncanvas.Node, edges []*jsoncanvas.Edge) TreeNode {
+func buildRemainingTree(nonGroupNodes, groups []*jsoncanvasext.Node, edges []*jsoncanvas.Edge) TreeNode {
 	// Build adjacency graph
 	graph := buildAdjacencyGraph(edges)
 	destIDs := getDestinationNodeIDs(edges)
 
 	// Find root nodes that don't belong to any group
-	var rootNodes []*jsoncanvas.Node
+	var rootNodes []*jsoncanvasext.Node
 
 	for _, node := range nonGroupNodes {
 		if !destIDs[node.ID] && !nodeInAnyGroup(node, groups) {

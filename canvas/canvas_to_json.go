@@ -5,11 +5,11 @@ import (
 	"encoding/json/v2"
 	"fmt"
 
-	jsoncanvas "github.com/supersonicpineapple/go-jsoncanvas/canvas"
+	"json-canvas-tools/jsoncanvasext"
 )
 
 // CanvasToJSON converts a JSONCanvas to JSON string
-func CanvasToJSON(c *jsoncanvas.Canvas) (string, error) {
+func CanvasToJSON(c *jsoncanvasext.Canvas) (string, error) {
 	output, err := json.Marshal(c, jsontext.WithIndent("  "))
 	if err != nil {
 		return "", fmt.Errorf("error marshaling JSON: %w", err)

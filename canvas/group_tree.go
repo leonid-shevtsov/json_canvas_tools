@@ -4,17 +4,19 @@ import (
 	"fmt"
 	"strings"
 
+	"json-canvas-tools/jsoncanvasext"
+
 	jsoncanvas "github.com/supersonicpineapple/go-jsoncanvas/canvas"
 )
 
 // GroupTree represents a tree structure for a group
 type GroupTree struct {
-	Group *jsoncanvas.Node
+	Group *jsoncanvasext.Node
 	Tree  TreeNode
 }
 
 // processGroups processes all groups and builds tree structures for each
-func processGroups(groups, nonGroupNodes []*jsoncanvas.Node, edges []*jsoncanvas.Edge) []GroupTree {
+func processGroups(groups, nonGroupNodes []*jsoncanvasext.Node, edges []*jsoncanvas.Edge) []GroupTree {
 	var groupTrees []GroupTree
 
 	for _, group := range groups {
@@ -28,7 +30,7 @@ func processGroups(groups, nonGroupNodes []*jsoncanvas.Node, edges []*jsoncanvas
 			// Find root nodes within this group (nodes that are not destinations of any edge)
 			destIDs := getDestinationNodeIDs(edges)
 
-			var rootNodes []*jsoncanvas.Node
+			var rootNodes []*jsoncanvasext.Node
 
 			for _, node := range overlappingNodes {
 				if !destIDs[node.ID] {
@@ -50,7 +52,7 @@ func processGroups(groups, nonGroupNodes []*jsoncanvas.Node, edges []*jsoncanvas
 }
 
 // formatGroupTree formats a group tree as markdown
-func formatGroupTree(groupTree GroupTree, nodesByID map[string]*jsoncanvas.Node) string {
+func formatGroupTree(groupTree GroupTree, nodesByID map[string]*jsoncanvasext.Node) string {
 	var result strings.Builder
 
 	groupLabel := "Group"

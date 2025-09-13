@@ -3,11 +3,11 @@ package canvas
 import (
 	"strings"
 
-	jsoncanvas "github.com/supersonicpineapple/go-jsoncanvas/canvas"
+	"json-canvas-tools/jsoncanvasext"
 )
 
 // CanvasToListString converts a JSONCanvas to a formatted string representation
-func CanvasToListString(canvas *jsoncanvas.Canvas) (string, error) {
+func CanvasToListString(canvas *jsoncanvasext.Canvas) (string, error) {
 	var result strings.Builder
 
 	// Build node lookup map

@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"strings"
 
-	jsoncanvas "github.com/supersonicpineapple/go-jsoncanvas/canvas"
+	"json-canvas-tools/jsoncanvasext"
 )
 
 // PrintTree formats and prints a tree structure to a string
-func PrintTree(nodesByID map[string]*jsoncanvas.Node, tree TreeNode, indent int) string {
+func PrintTree(nodesByID map[string]*jsoncanvasext.Node, tree TreeNode, indent int) string {
 	var result strings.Builder
 
 	for nodeID, children := range tree {
@@ -24,7 +24,7 @@ func PrintTree(nodesByID map[string]*jsoncanvas.Node, tree TreeNode, indent int)
 	return result.String()
 }
 
-func printNode(result *strings.Builder, node *jsoncanvas.Node, spaces string) {
+func printNode(result *strings.Builder, node *jsoncanvasext.Node, spaces string) {
 	switch {
 	case node.Text != nil && *node.Text != "":
 		printTextNode(result, *node.Text, spaces)
@@ -50,7 +50,7 @@ func printTextNode(result *strings.Builder, text string, spaces string) {
 	}
 }
 
-func printRawJSON(result *strings.Builder, node *jsoncanvas.Node, spaces string) {
+func printRawJSON(result *strings.Builder, node *jsoncanvasext.Node, spaces string) {
 	// Fallback: print node as JSON
 	nodeData, err := json.Marshal(node)
 	if err == nil {

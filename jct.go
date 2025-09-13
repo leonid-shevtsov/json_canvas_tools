@@ -9,8 +9,7 @@ import (
 	"strings"
 
 	"json-canvas-tools/canvas"
-
-	jsoncanvas "github.com/supersonicpineapple/go-jsoncanvas/canvas"
+	"json-canvas-tools/jsoncanvasext"
 )
 
 // Version information set by GoReleaser
@@ -187,9 +186,6 @@ func convert(input string, inputFormat, outputFormat Format) (string, error) { /
 		return canvasToMarkdown(input)
 	case inputFormat == FormatText && outputFormat == FormatCanvas:
 		return textToCanvas(input)
-	case inputFormat == FormatCanvas && outputFormat == FormatCanvas:
-		// Just validate and pretty-print
-		return validateAndPrettyPrintCanvas(input)
 	case inputFormat == FormatText && outputFormat == FormatMarkdown:
 		// Convert text to canvas, then to markdown
 		canvasJSON, err := textToCanvas(input)
@@ -227,7 +223,7 @@ func autoDetectInputFormat(input string) Format {
 
 func canvasToMarkdown(input string) (string, error) {
 	// Parse the canvas
-	var inputCanvas jsoncanvas.Canvas
+	var inputCanvas jsoncanvasext.Canvas
 
 	err := json.Unmarshal([]byte(input), &inputCanvas)
 	if err != nil {
@@ -261,30 +257,6 @@ func textToCanvas(input string) (string, error) {
 
 	// Convert to JSON
 	result, err := canvas.CanvasToJSON(convertedCanvas)
-	if err != nil {
-		return "", fmt.Errorf("failed to convert canvas to JSON: %w", err)
-	}
-
-	return result, nil
-}
-
-func validateAndPrettyPrintCanvas(input string) (string, error) {
-	// Parse the canvas
-	var inputCanvas jsoncanvas.Canvas
-
-	err := json.Unmarshal([]byte(input), &inputCanvas)
-	if err != nil {
-		return "", fmt.Errorf("failed to parse canvas JSON: %w", err)
-	}
-
-	// Validate the canvas
-	err = inputCanvas.Validate()
-	if err != nil {
-		return "", fmt.Errorf("invalid canvas: %w", err)
-	}
-
-	// Pretty print
-	result, err := canvas.CanvasToJSON(&inputCanvas)
 	if err != nil {
 		return "", fmt.Errorf("failed to convert canvas to JSON: %w", err)
 	}
