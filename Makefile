@@ -3,7 +3,7 @@
 build:
 	GOEXPERIMENT=jsonv2 go build -o jct jct.go
 
-test:
+test: lint
 	GOEXPERIMENT=jsonv2 go test ./... -v
 	cd test && ./integration_test.sh
 

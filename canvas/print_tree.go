@@ -85,16 +85,16 @@ func printTextNode(result *strings.Builder, text string, spaces string, unknown 
 
 	for i, line := range lines {
 		if i == 0 {
-			result.WriteString(fmt.Sprintf("%s- [ ] %s%s\n", spaces, line, unknownAttrs))
+			fmt.Fprintf(result, "%s- %s%s\n", spaces, line, unknownAttrs)
 		} else {
-			result.WriteString(fmt.Sprintf("%s  %s\n", spaces, line))
+			fmt.Fprintf(result, "%s  %s\n", spaces, line)
 		}
 	}
 }
 
 func printLabelNode(result *strings.Builder, label string, spaces string, unknown map[string]any) {
 	unknownAttrs := formatUnknownAttributes(unknown)
-	result.WriteString(fmt.Sprintf("%s- [ ] %s%s\n", spaces, label, unknownAttrs))
+	fmt.Fprintf(result, "%s- %s%s\n", spaces, label, unknownAttrs)
 }
 
 func printFileNode(result *strings.Builder, file string, spaces string, unknown map[string]any) {
@@ -102,10 +102,10 @@ func printFileNode(result *strings.Builder, file string, spaces string, unknown 
 
 	if IsImageFile(file) {
 		// Render as image using Obsidian syntax
-		result.WriteString(fmt.Sprintf("%s- ![[%s]]%s\n", spaces, file, unknownAttrs))
+		fmt.Fprintf(result, "%s- ![[%s]]%s\n", spaces, file, unknownAttrs)
 	} else {
 		// Render as regular file link
-		result.WriteString(fmt.Sprintf("%s- [[%s]]%s\n", spaces, file, unknownAttrs))
+		fmt.Fprintf(result, "%s- [[%s]]%s\n", spaces, file, unknownAttrs)
 	}
 }
 
@@ -114,10 +114,10 @@ func printURLNode(result *strings.Builder, url string, spaces string, unknown ma
 
 	if IsImageFile(url) {
 		// Render as image using markdown syntax
-		result.WriteString(fmt.Sprintf("%s- ![%s](%s)%s\n", spaces, filepath.Base(url), url, unknownAttrs))
+		fmt.Fprintf(result, "%s- ![%s](%s)%s\n", spaces, filepath.Base(url), url, unknownAttrs)
 	} else {
 		// Render as regular URL
-		result.WriteString(fmt.Sprintf("%s- %s%s\n", spaces, url, unknownAttrs))
+		fmt.Fprintf(result, "%s- %s%s\n", spaces, url, unknownAttrs)
 	}
 }
 
@@ -125,6 +125,6 @@ func printRawJSON(result *strings.Builder, node *jsoncanvasext.Node, spaces stri
 	// Fallback: print node as JSON
 	nodeData, err := json.Marshal(node)
 	if err == nil {
-		result.WriteString(fmt.Sprintf("%s- %s\n", spaces, string(nodeData)))
+		fmt.Fprintf(result, "%s- %s\n", spaces, string(nodeData))
 	}
 }

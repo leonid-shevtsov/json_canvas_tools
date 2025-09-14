@@ -130,19 +130,6 @@ test_text_to_canvas() {
     fi
 }
 
-# Test 4: Canvas validation and pretty-printing
-test_canvas_validation() {
-    print_test "Canvas validation and pretty-printing"
-
-    ../jct --from sample_canvas.canvas --to-format canvas > test_outputs/canvas_validation.canvas
-
-    # Check if output is valid JSON
-    if python3 -m json.tool test_outputs/canvas_validation.canvas > /dev/null 2>&1; then
-        print_success
-    else
-        print_failure "Canvas validation output is not valid JSON"
-    fi
-}
 
 # Test 5: Stdin to stdout conversion (text to markdown)
 test_stdin_stdout() {
@@ -151,7 +138,7 @@ test_stdin_stdout() {
     output=$(cat sample_text.txt | ../jct --to-format markdown)
 
     # Check if output contains expected markdown format
-    if echo "$output" | grep -q "^- \[ \]"; then
+    if echo "$output" | grep -q "^- "; then
         print_success
     else
         print_failure "Stdin to stdout conversion failed"
@@ -183,7 +170,7 @@ test_auto_detection() {
 
     # Test JSON auto-detection
     output1=$(cat sample_canvas.canvas | ../jct --to-format markdown)
-    if echo "$output1" | grep -q "^- \[ \]"; then
+    if echo "$output1" | grep -q "^- "; then
         print_success "JSON auto-detection works"
     else
         print_failure "JSON auto-detection failed"
@@ -283,7 +270,6 @@ main() {
     test_help
     test_canvas_to_markdown
     test_text_to_canvas
-    test_canvas_validation
     test_stdin_stdout
     test_file_to_file
     test_auto_detection

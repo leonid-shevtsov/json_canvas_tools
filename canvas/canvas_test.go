@@ -160,9 +160,9 @@ func TestPrintTree(t *testing.T) {
 	result := PrintTree(nodesByID, tree, 0)
 
 	expectedLines := []string{
-		"- [ ] Root Task",
-		"  - [ ] Subtask 1",
-		"- [ ] Group Node",
+		"- Root Task",
+		"  - Subtask 1",
+		"- Group Node",
 		"- [[example.md]]",
 		"- https://example.com",
 	}
@@ -292,8 +292,8 @@ func TestCanvasToListString(t *testing.T) {
 	result, err := CanvasToListString(canvas)
 	require.NoError(t, err)
 
-	assert.Contains(t, result, "- [ ] Root Task")
-	assert.Contains(t, result, "  - [ ] Subtask 1")
+	assert.Contains(t, result, "- Root Task")
+	assert.Contains(t, result, "  - Subtask 1")
 }
 
 func TestCanvasToJSON(t *testing.T) {
@@ -338,7 +338,7 @@ func TestPrintTreeWithMultilineText(t *testing.T) {
 	result := PrintTree(nodesByID, tree, 0)
 
 	expectedLines := []string{
-		"- [ ] Line 1",
+		"- Line 1",
 		"  Line 2",
 		"  Line 3",
 	}

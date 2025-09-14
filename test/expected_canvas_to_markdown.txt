@@ -1,7 +1,7 @@
-- [ ] Outside Group
+- Outside Group
 
-- [ ] Root Task
-  - [ ] Subtask 1
+- Root Task
+  - Subtask 1
 
 ## Group Node
 

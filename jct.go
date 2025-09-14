@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json/v2"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -138,33 +139,19 @@ func determineOutputFormat(formatFlag, fileFlag string) (Format, error) {
 
 func readInput(filePath string) (string, error) {
 	var reader io.Reader
+
+	var err error
+
 	if filePath == "" {
-		// Check if stdin has data available
-		stat, err := os.Stdin.Stat()
+		reader, err = tryStdin()
 		if err != nil {
-			return "", fmt.Errorf("failed to stat stdin: %w", err)
+			return "", fmt.Errorf("failed to open stdin: %w", err)
 		}
-
-		// If stdin is not a pipe or has no data, return empty string
-		if (stat.Mode()&os.ModeCharDevice) != 0 || stat.Size() == 0 {
-			return "", nil
-		}
-
-		reader = os.Stdin
 	} else {
-		file, err := os.Open(filePath) //nolint:gosec //expected behavior
+		reader, err = tryFile(filePath)
 		if err != nil {
-			return "", fmt.Errorf("failed to open input file: %w", err)
+			return "", fmt.Errorf("failed to open file: %w", err)
 		}
-
-		defer func() {
-			err := file.Close()
-			if err != nil {
-				panic(fmt.Errorf("error closing input file: %w", err))
-			}
-		}()
-
-		reader = file
 	}
 
 	data, err := io.ReadAll(reader)
@@ -172,10 +159,41 @@ func readInput(filePath string) (string, error) {
 		return "", fmt.Errorf("failed to read input: %w", err)
 	}
 
+	if closer, ok := reader.(io.Closer); ok {
+		err := closer.Close()
+		if err != nil {
+			return "", fmt.Errorf("failed to close input: %w", err)
+		}
+	}
+
 	return string(data), nil
 }
 
-func convert(input string, inputFormat, outputFormat Format) (string, error) { //nolint:cyclop
+func tryStdin() (io.Reader, error) {
+	// Check if stdin has data available
+	stat, err := os.Stdin.Stat()
+	if err != nil {
+		return nil, fmt.Errorf("failed to stat stdin: %w", err)
+	}
+
+	// If stdin is not a pipe or has no data, return empty string
+	if (stat.Mode()&os.ModeCharDevice) != 0 || stat.Size() == 0 {
+		return nil, errors.New("stdin is not a pipe or has no data")
+	}
+
+	return os.Stdin, nil
+}
+
+func tryFile(filePath string) (io.Reader, error) {
+	file, err := os.Open(filePath) //nolint:gosec //expected behavior
+	if err != nil {
+		return nil, fmt.Errorf("failed to open input file: %w", err)
+	}
+
+	return file, nil
+}
+
+func convert(input string, inputFormat, outputFormat Format) (string, error) {
 	// Auto-detect input format if not specified
 	if inputFormat == "" {
 		inputFormat = autoDetectInputFormat(input)

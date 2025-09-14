@@ -9,7 +9,7 @@ import (
 )
 
 func TestNodeUnknownFields(t *testing.T) {
-	tests := []struct {
+	examples := []struct {
 		name     string
 		jsonData string
 		expected map[string]any
@@ -73,10 +73,11 @@ func TestNodeUnknownFields(t *testing.T) {
 		},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
+	for _, example := range examples {
+		t.Run(example.name, func(t *testing.T) {
 			var node Node
-			err := json.Unmarshal([]byte(tt.jsonData), &node)
+
+			err := json.Unmarshal([]byte(example.jsonData), &node)
 			require.NoError(t, err)
 
 			// Check that standard fields are populated
@@ -84,7 +85,7 @@ func TestNodeUnknownFields(t *testing.T) {
 			assert.NotEmpty(t, node.Type)
 
 			// Check unknown fields
-			assert.Equal(t, tt.expected, node.Unknown)
+			assert.Equal(t, example.expected, node.Unknown)
 
 			// Test marshaling back to JSON
 			marshaled, err := json.Marshal(node)
@@ -92,14 +93,10 @@ func TestNodeUnknownFields(t *testing.T) {
 
 			// Parse back to verify unknown fields are preserved
 			var node2 Node
+
 			err = json.Unmarshal(marshaled, &node2)
 			require.NoError(t, err)
 			assert.Equal(t, node.Unknown, node2.Unknown)
 		})
 	}
-}
-
-// Helper function to create string pointer
-func stringPtr(s string) *string {
-	return &s
 }
