@@ -3,6 +3,7 @@ package canvas
 import (
 	"encoding/json/v2"
 	"fmt"
+	"path/filepath"
 	"sort"
 	"strings"
 
@@ -31,12 +32,14 @@ func formatUnknownAttributes(unknown map[string]any) string {
 		return ""
 	}
 
-	var pairs []string
+	pairs := make([]string, 0, len(unknown))
 	// Sort keys for consistent output
 	keys := make([]string, 0, len(unknown))
+
 	for k := range unknown {
 		keys = append(keys, k)
 	}
+
 	sort.Strings(keys)
 
 	for _, k := range keys {
@@ -45,6 +48,20 @@ func formatUnknownAttributes(unknown map[string]any) string {
 	}
 
 	return " (" + strings.Join(pairs, ", ") + ")"
+}
+
+// IsImageFile checks if a filename or URL has an image extension
+func IsImageFile(path string) bool {
+	ext := strings.ToLower(filepath.Ext(path))
+	imageExtensions := []string{".jpg", ".jpeg", ".gif", ".png", ".webp"}
+
+	for _, imgExt := range imageExtensions {
+		if ext == imgExt {
+			return true
+		}
+	}
+
+	return false
 }
 
 func printNode(result *strings.Builder, node *jsoncanvasext.Node, spaces string) {
@@ -82,12 +99,26 @@ func printLabelNode(result *strings.Builder, label string, spaces string, unknow
 
 func printFileNode(result *strings.Builder, file string, spaces string, unknown map[string]any) {
 	unknownAttrs := formatUnknownAttributes(unknown)
-	result.WriteString(fmt.Sprintf("%s- [[%s]]%s\n", spaces, file, unknownAttrs))
+
+	if IsImageFile(file) {
+		// Render as image using Obsidian syntax
+		result.WriteString(fmt.Sprintf("%s- ![[%s]]%s\n", spaces, file, unknownAttrs))
+	} else {
+		// Render as regular file link
+		result.WriteString(fmt.Sprintf("%s- [[%s]]%s\n", spaces, file, unknownAttrs))
+	}
 }
 
 func printURLNode(result *strings.Builder, url string, spaces string, unknown map[string]any) {
 	unknownAttrs := formatUnknownAttributes(unknown)
-	result.WriteString(fmt.Sprintf("%s- %s%s\n", spaces, url, unknownAttrs))
+
+	if IsImageFile(url) {
+		// Render as image using markdown syntax
+		result.WriteString(fmt.Sprintf("%s- ![%s](%s)%s\n", spaces, filepath.Base(url), url, unknownAttrs))
+	} else {
+		// Render as regular URL
+		result.WriteString(fmt.Sprintf("%s- %s%s\n", spaces, url, unknownAttrs))
+	}
 }
 
 func printRawJSON(result *strings.Builder, node *jsoncanvasext.Node, spaces string) {

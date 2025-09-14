@@ -172,6 +172,96 @@ func TestPrintTree(t *testing.T) {
 	}
 }
 
+func TestPrintTreeWithImages(t *testing.T) {
+	nodesByID := map[string]*jsoncanvasext.Node{
+		"1": {
+			Node: jsoncanvas.Node{
+				ID:   "1",
+				Type: "file",
+				File: stringPtr("image.png"),
+			},
+		},
+		"2": {
+			Node: jsoncanvas.Node{
+				ID:   "2",
+				Type: "file",
+				File: stringPtr("document.pdf"),
+			},
+		},
+		"3": {
+			Node: jsoncanvas.Node{
+				ID:   "3",
+				Type: "link",
+				URL:  stringPtr("https://example.com/image.jpg"),
+			},
+		},
+		"4": {
+			Node: jsoncanvas.Node{
+				ID:   "4",
+				Type: "link",
+				URL:  stringPtr("https://example.com/page.html"),
+			},
+		},
+		"5": {
+			Node: jsoncanvas.Node{
+				ID:   "5",
+				Type: "file",
+				File: stringPtr("photo.webp"),
+			},
+		},
+	}
+
+	tree := TreeNode{
+		"1": TreeNode{},
+		"2": TreeNode{},
+		"3": TreeNode{},
+		"4": TreeNode{},
+		"5": TreeNode{},
+	}
+
+	result := PrintTree(nodesByID, tree, 0)
+
+	// Check that image files are rendered with ![[filename]] syntax
+	assert.Contains(t, result, "- ![[image.png]]")
+	assert.Contains(t, result, "- ![[photo.webp]]")
+
+	// Check that non-image files are rendered with [[filename]] syntax
+	assert.Contains(t, result, "- [[document.pdf]]")
+
+	// Check that image URLs are rendered with ![alt](url) syntax
+	assert.Contains(t, result, "- ![image.jpg](https://example.com/image.jpg)")
+
+	// Check that non-image URLs are rendered as plain URLs
+	assert.Contains(t, result, "- https://example.com/page.html")
+}
+
+func TestIsImageFile(t *testing.T) {
+	tests := []struct {
+		path     string
+		expected bool
+	}{
+		{"image.jpg", true},
+		{"image.jpeg", true},
+		{"image.png", true},
+		{"image.gif", true},
+		{"image.webp", true},
+		{"IMAGE.JPG", true}, // case insensitive
+		{"document.pdf", false},
+		{"text.txt", false},
+		{"https://example.com/image.png", true},
+		{"https://example.com/page.html", false},
+		{"", false},
+		{"noextension", false},
+	}
+
+	for _, test := range tests {
+		t.Run(test.path, func(t *testing.T) {
+			result := IsImageFile(test.path)
+			assert.Equal(t, test.expected, result)
+		})
+	}
+}
+
 func TestCanvasToListString(t *testing.T) {
 	canvas := &jsoncanvasext.Canvas{
 		Nodes: []*jsoncanvasext.Node{
