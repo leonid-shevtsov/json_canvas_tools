@@ -20,4 +20,4 @@ snapshot:
 	goreleaser build --snapshot --clean
 
 release:
-	goreleaser release --snapshot --clean
+	goreleaser release --clean
