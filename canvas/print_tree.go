@@ -16,7 +16,7 @@ func PrintTree(nodesByID map[string]*jsoncanvasext.Node, tree TreeNode, indent i
 
 	for nodeID, children := range tree {
 		node := nodesByID[nodeID]
-		spaces := strings.Repeat("  ", indent)
+		spaces := strings.Repeat("    ", indent)
 
 		printNode(&result, node, spaces)
 
